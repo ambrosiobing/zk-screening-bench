@@ -21,5 +21,9 @@ authoring conventions in AUTHORING.md are fixed for this volume.
 
 ## Security reporting
 
-Do not open a public issue for security concerns related to biosecurity or
-cryptographic implementation errors. Use the private contact in CITATION.cff.
+Do not open a public issue for a concern that should not be public. Use GitHub's private
+vulnerability reporting on this repository (Security tab, "Report a vulnerability"),
+which reaches the author without disclosing the report.
+
+An earlier version of this file directed readers to "the private contact in CITATION.cff".
+There is no contact address in that file, so the instruction pointed nowhere.

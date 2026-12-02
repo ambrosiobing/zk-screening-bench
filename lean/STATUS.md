@@ -13,8 +13,15 @@
 | Theorems proved | none |
 
 No commit in this repository has contained a Lean source file. No build log exists.
-No claim anywhere in this volume says a proof assistant has checked anything, and the
-repository's checks refuse any sentence that would say so without a build log behind it.
+No claim anywhere in this volume says a proof assistant has checked anything.
+
+An earlier version of this file added that "the repository's checks refuse any sentence
+that would say so without a build log behind it." **No such check exists.** Neither
+`checks.yml` nor anything under `tools/` scans prose for proof-assistant claims. The
+sentence was describing a guard in the predecessor volume's publishing pipeline, which
+runs on the authoring machine and is not part of this repository. It is removed rather
+than corrected, because a repository claiming a guard it does not have is worse than one
+claiming nothing.
 
 ## Why it is empty rather than started
 

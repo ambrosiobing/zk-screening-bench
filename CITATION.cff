@@ -7,20 +7,25 @@ authors:
     given-names: Joseph Ambrose
     orcid: "https://orcid.org/0000-0001-7595-9070"
 abstract: >-
-  An open-source research volume demonstrating embedded screening attestation
-  for nucleic acid synthesis: local execution of a screening predicate against
-  a committed hazard database, with a zero-knowledge proof that the check ran
-  faithfully and that the result is verifiable by an independent auditor without
-  learning the query sequence or the database contents. The proof verifier is
-  deployed and measured on an STM32H7A3ZI (NUCLEO-H7A3ZI-Q, 280 MHz Cortex-M7),
-  metered with a Nordic Power Profiler Kit II.
+  An open-source research volume SPECIFYING embedded screening attestation for
+  nucleic acid synthesis: local execution of a screening predicate against a
+  committed hazard database, with a zero-knowledge proof that the check ran on
+  committed inputs, checkable by an independent auditor without learning the
+  query sequence or the database contents.
 
-  The volume builds on the zero-knowledge model checking framework developed in
-  embedded-zkmc. Nothing in it has been run on a board. Every timing and energy
-  cell reads not measured and names the instrument that would fill it. It
-  contains no hazard databases and no sequence data; a valid proof establishes
-  only that the encoded predicate was evaluated faithfully on committed inputs,
-  not that any physical synthesis was screened or certified safe.
+  Nothing specified here has been built. The volume specifies a proof verifier
+  targeting an STM32H7A3ZI (NUCLEO-H7A3ZI-Q, 280 MHz Cortex-M7), to be metered
+  with a Nordic Power Profiler Kit II. No verifier exists, no circuit has been
+  compiled, and nothing has run on a board. Every timing and energy cell reads
+  not measured and names the instrument that would fill it.
+
+  It contains no hazard databases and no sequence data. A valid proof would
+  establish only that the encoded predicate was evaluated on committed inputs:
+  not that the committed database is adequate, not that an attestation is bound
+  to any particular synthesis event, and not that any physical synthesis was
+  screened or certified safe. The circuit specified decides exact equality
+  against a committed set, which is weaker than the homology-based matching that
+  operational screening performs.
 keywords:
   - zero-knowledge proofs
   - biosecurity
