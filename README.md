@@ -3,6 +3,27 @@
 **Embedded screening attestation for nucleic acid synthesis: local execution,
 sequence privacy, and zero-knowledge verifiability on microcontroller hardware.**
 
+## Status
+
+Nothing in this volume has run on a board. This table separates what has been
+demonstrated from what has been specified and what is still hypothesized, so the state
+of the work is unambiguous before the thesis is read.
+
+| Layer | State | What that means here |
+| :--- | :--- | :--- |
+| **Demonstrated** | nothing executed | No circuit compiled, no proof generated, no verifier deployed, no PPK2 measurement taken. Every energy and timing cell reads `not measured`. See [SOURCE.md](SOURCE.md). |
+| **Specified** | designed on paper, reviewable | The screening predicate, the Pedersen commitment and logging protocol, the R1CS screening circuit, and the Cortex-M7 verifier interface are described precisely enough to review for soundness. The cryptographic screening and verification pipeline has not been implemented as a runnable, end-to-end system. |
+| **Hypothesized** | expected, unverified | That a `no_std` BLS12-381 pairing verifier fits the STM32H7A3ZI at all, which Chapter 04 names as the open risk of the minimum viable release; and that the prover draws two to three orders of magnitude more energy per proof than the verifier, the prior Chapter 05 records before any measurement. Each is a prior stated so it can be wrong in public, not a result. |
+
+This is a specification published while the standard it speaks to is still open, not a
+benchmark. The United States' 2026 National Policy for Nucleic Acid Synthesis Screening
+(NSTM-6, 5 November 2026) makes the question timely by naming the category; NIST's
+technical standards and evaluation protocols are scheduled for issuance by day 90
+(approximately 3 February 2027), and the Policy prescribes neither zero knowledge nor
+this construction. Relevance to a regulatory question is not compliance with a standard:
+nothing here has been solicited, verified, or endorsed by any authority, and the
+technical standard against which such verification would occur has not yet been issued.
+
 ## Thesis
 
 Nucleic acid synthesis screening has to satisfy three demands at once: keep the
@@ -19,12 +40,24 @@ achieve at most two.
   auditor cannot cryptographically validate without inspecting raw sequences or
   taking the operator's word for it.
 
-`zk-screening-bench` addresses the gap between them: **embedded screening
-attestation**. A local prover evaluates the screening predicate against a committed
-database version and outputs an attestation triple
+`zk-screening-bench` investigates whether that gap can be closed by **embedded
+screening attestation**. A local prover evaluates the screening predicate against a
+committed database version and outputs an attestation triple
 $(C_{\mathrm{seq}}, C_{\mathrm{db}}, \pi)$. An independent verifier checks that the
 predicate ran faithfully on committed inputs without learning the query sequence or
 the database contents.
+
+The question is open in a specific way. The minimum viable predicate decides exact
+equality of a packed sequence window against a committed set, which is **materially
+weaker** than what operational screening pipelines such as `commec` and SecureDNA decide.
+Operational screening systems use substantially richer sequence-analysis methods,
+potentially including alignment, homology assessment, mismatch tolerance and
+reverse-complement handling, so an exact-match predicate may fail to identify sequence
+variations that more sophisticated screening methods are designed to assess, from a
+single base substitution or a synonymous codon change to a reading-frame shift. Chapter
+01 states this in full. What this volume specifies is the cryptographic attestation layer
+around a screening predicate; the adequacy of the predicate itself is a separate axis it
+does not claim to have closed.
 
 The construction is deliberately **domain-neutral**. It assumes a screening
 predicate, a committed database release, and a party who must be convinced; it
@@ -47,6 +80,53 @@ this volume does not answer.
 This volume builds directly on the zero-knowledge model checking framework
 developed in
 [`embedded-zkmc`](https://github.com/ambrosiobing/embedded-zkmc).
+
+## Threat model: who the adversary is
+
+In most uses of zero knowledge the prover wants something from the verifier and the
+verifier doubts the prover. Here the prover is the instrument's own operator, who in the
+threatening case is the party the regime exists to constrain. That inversion bounds what
+the scheme can deliver.
+
+The cheapest attack needs no cryptography. The operator queues a benign 50-nucleotide
+window, lets the instrument screen, commit to, log and attest it, and then synthesizes
+what they actually wanted, because nothing in the attestation triple references the
+chemistry. Against an operator willing to do that, the attestation provides no assurance.
+
+It follows that the Policy's formula, that screening is "enforced by the equipment
+itself," is **not** delivered by this construction alone. Enforcement would require a
+component with a property this construction does not supply: that synthesis cannot
+physically proceed unless a valid, fresh attestation is present. A secure element that
+gates the synthesis actuator and signs the device identity, a monotonic counter, the
+commitment and the outcome is one way such a property could be realized. This volume
+specifies the attestation such a component would carry; it does not specify the
+component, and it does not claim enforcement.
+
+Against a **cooperative** operator, one who intends to comply and needs to demonstrate it,
+the design could provide a useful audit layer, but only as a property of the whole
+construction, and three distinct properties should not be run together. **Soundness** is a
+property of the proof system relative to the formally specified relation: no efficient
+prover can produce an accepting proof for a false statement except with negligible
+probability. This does not by itself establish that the relation faithfully models the
+intended screening computation or that the physical instrument executed it. **Privacy** is
+a property of the whole protocol, including the commitment scheme and the choice of public
+inputs: that the verifier learns neither the query sequence nor the database. **Integrity**
+is the binding of the screening order, the logging, and the attestation to one another, and
+it presupposes more than a sound proof: an authenticated, tamper-resistant log and a
+cryptographic binding of the proof to the concrete order screened, so that the attestation
+refers to the order actually run rather than to a substitute. That tamper-resistant log is
+itself a trust assumption, not a property the proof supplies: it presupposes a trusted
+component that generates the log and protects it against later alteration, and where no
+such component is present the integrity claim does not hold. A sound proof system is
+necessary for the first and establishes neither of the other two by itself; logging alone,
+in particular, supports integrity only when it is authenticated and bound, and never
+establishes soundness. Only when all three hold does the design become a compact,
+independently checkable record that a screening predicate was evaluated on committed
+inputs. Against an **adversarial** operator it is not a safeguard, and no cryptographic
+strength changes that, because the gap is between the proof and the chemistry rather than
+inside the proof. Chapter 01 develops this, including why hiding must stop at the CLEAR
+branch so that Flagged Orders remain reportable; the **Scope and Exclusions** section below
+states the same boundaries as standing limits rather than replacing them.
 
 ## Why Now
 
@@ -101,18 +181,19 @@ rather than by undertaking.
 | Tier 2 bounded offline operation: records retained and reconciled **on restoration of connectivity**; separately, manufacturers synchronise records and screening software **at least quarterly** | Screening must run locally when connectivity is unavailable, prohibited or untrusted, and the result must survive to be checked later | Pre-proof commitment logging of $(t, \texttt{version\_id}, C_{\mathrm{seq}})$, paired with attestations verifiable offline, in any order, by any holder of the verification key |
 | A verified Screener not to retain sequence, order or Customer data beyond what the assessment requires | Proprietary sequences and sensitive databases must not cross the verification boundary | Pedersen commitments and a proof revealing only `CLEAR` or `FLAGGED`; the Screener receives no raw sequence, so the data minimisation obligation is satisfied structurally. The 8-year retention duty on each Flagged Order falls on the operator, not the Screener, and applies to the attestation triple and reason, not to the raw sequence |
 | Sequence of Concern defined at 50 nucleotides or more | A sequence-window encoding compatible with finite-field arithmetic | 2-bit packing admits $k \le 125$ in one scalar field element (the BabyJubjub scalar order $\ell \approx 2^{251}$ is the binding limit, not the 254-bit base field); a 50-mer is 100 bits with 150 bits to spare |
-| NIST to issue Benchtop Equipment standards, including the technical means for offline synthesis, by day 90 | Open, reproducible benchmarks for verification on constrained audit hardware | MIT-licensed reference circuit and Cortex-M7 energy-per-proof figures metered with a PPK2 |
+| NIST to issue Benchtop Equipment standards, including the technical means for offline synthesis, by day 90 | Open, reproducible benchmarks for verification on constrained audit hardware | MIT-licensed reference circuit design and a PPK2 protocol for metering Cortex-M7 energy per proof (not yet executed; see **Status**) |
 
 The middle column is the one that travels. The realisations answer the general
 requirement and would still answer it if the Policy were repealed tomorrow.
 
 This volume does not claim to be that standard, to anticipate its contents, or to have
 been solicited by anyone drafting it. What it offers is narrower: an open specification
-of the primitive and measured figures for it on commodity hardware, published while the
+of the primitive and a method for measuring it on commodity hardware, published while the
 question is open rather than after it is settled.
 
 **Provenance.** Every quotation and requirement attributed to the Policy above is taken
-from NSTM-6 and its attached Policy as read on 2 December 2026, not from any secondary
+from [NSTM-6](https://www.whitehouse.gov/wp-content/uploads/2026/11/NSTM-6-NASS-Policy.pdf)
+and its attached Policy as read on 2 December 2026, not from any secondary
 summary. Claims about regulatory activity in other jurisdictions are deliberately
 absent: a draft of this page asserted parallel European proposals, an ISO standard's
 contents and a contemporaneous IBBIS report, and those statements were removed because
@@ -122,12 +203,12 @@ they had not been read against their sources.
 
 - **Auditability:** A cryptographic trust layer for biosecurity compliance cannot
   be a black box. Regulators, laboratories, and independent researchers must be
-  able to inspect the circuit, commitment scheme, and verifier firmware.
+  able to inspect the circuit design, commitment scheme, and verifier interface.
 - **Neutrality:** An MIT-licensed reference primitive avoids vendor lock-in and
   complements existing open-source ecosystems (SecureDNA and IBBIS `commec`).
-- **Reproducible benchmarks:** Publishing exact verification latency and energy
-  measurements on commodity embedded hardware gives standards bodies real numbers
-  rather than estimates.
+- **Reproducible method:** Publishing an exact, reproducible method for verification
+  latency and energy measurement on commodity embedded hardware is aimed at giving
+  standards bodies real numbers rather than estimates once those measurements exist.
 
 ## Bench Inventory and Measurement Status
 
