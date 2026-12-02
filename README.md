@@ -29,11 +29,20 @@ the database contents.
 The construction is deliberately **domain-neutral**. It assumes a screening
 predicate, a committed database release, and a party who must be convinced; it
 assumes nothing about who that party is or what obliges them. That shape occurs in
-air-gapped and field laboratories, in proprietary research where the sequence is the
-asset, in academic core facilities screening for many groups, in consortia with no
-common trusted server, and wherever raw sequence data cannot cross an organisational
-or national boundary. The primitive is general because of what it proves and what it
-hides, not because any particular number of regulators have asked for it.
+proprietary research where the sequence is the asset, in academic core facilities
+screening for many groups, in consortia with no common trusted server, and wherever
+raw sequence data cannot cross an organisational or national boundary. The primitive
+is general because of what it proves and what it hides, not because any particular
+number of regulators have asked for it.
+
+**Note on air-gapped and field laboratory settings.** NSTM-6 Tier 2 is a bounded
+offline grace window gated on screening software currency, not a regime for
+permanently disconnected or field-deployed equipment. The Policy text states that a
+unit absent software currency does not synthesize; air-gapped and field-laboratory
+settings that cannot receive software updates are excluded from Tier 2 by the
+definition of its trigger condition. Whether the primitive specified here is useful
+in those settings for purposes outside NSTM-6 compliance is a separate question that
+this volume does not answer.
 
 This volume builds directly on the zero-knowledge model checking framework
 developed in
@@ -90,8 +99,8 @@ rather than by undertaking.
 | Policy requirement | General requirement it instantiates | Realisation here |
 | :--- | :--- | :--- |
 | Tier 2 bounded offline operation: records retained and reconciled **on restoration of connectivity**; separately, manufacturers synchronise records and screening software **at least quarterly** | Screening must run locally when connectivity is unavailable, prohibited or untrusted, and the result must survive to be checked later | Pre-proof commitment logging of $(t, \texttt{version\_id}, C_{\mathrm{seq}})$, paired with attestations verifiable offline, in any order, by any holder of the verification key |
-| A verified Screener not to retain sequence, order or Customer data beyond what the assessment requires | Proprietary sequences and sensitive databases must not cross the verification boundary | Pedersen commitments and a proof revealing only `CLEAR` or `FLAGGED`; there is nothing in the record to retain |
-| Sequence of Concern defined at 50 nucleotides or more | A sequence-window encoding compatible with finite-field arithmetic | 2-bit packing admits $k \le 126$ in one 254-bit field element; a 50-mer is 100 bits with 154 to spare |
+| A verified Screener not to retain sequence, order or Customer data beyond what the assessment requires | Proprietary sequences and sensitive databases must not cross the verification boundary | Pedersen commitments and a proof revealing only `CLEAR` or `FLAGGED`; the Screener receives no raw sequence, so the data minimisation obligation is satisfied structurally. The 8-year retention duty on each Flagged Order falls on the operator, not the Screener, and applies to the attestation triple and reason, not to the raw sequence |
+| Sequence of Concern defined at 50 nucleotides or more | A sequence-window encoding compatible with finite-field arithmetic | 2-bit packing admits $k \le 125$ in one scalar field element (the BabyJubjub scalar order $\ell \approx 2^{251}$ is the binding limit, not the 254-bit base field); a 50-mer is 100 bits with 150 bits to spare |
 | NIST to issue Benchtop Equipment standards, including the technical means for offline synthesis, by day 90 | Open, reproducible benchmarks for verification on constrained audit hardware | MIT-licensed reference circuit and Cortex-M7 energy-per-proof figures metered with a PPK2 |
 
 The middle column is the one that travels. The realisations answer the general
@@ -143,11 +152,10 @@ the measurement date or reads `not measured`. Nothing has run on a board.
 | [lean/](lean/) | Lean 4 formalisation of the screening predicate | by hand | directory present, no development yet |
 | [tools/](tools/) | Validation scripts run by CI | by hand | published |
 | [.github/workflows/](.github/workflows/) | Continuous integration | by hand | published |
-| `chapters/` | Published Markdown chapters, one file per chapter | generated | **not yet generated** |
+| [CONTENTS.md](CONTENTS.md) | Chapter index with one-line descriptions | generated | published |
+| [PITFALLS.md](PITFALLS.md) | Cross-chapter pitfall index, one line per pitfall | generated | 33 pitfalls from 5 chapters |
+| [chapters/](chapters/) | Published Markdown chapters, one file per chapter | generated | 5 chapters published |
 | `figures/` | Diagrams and measurement plots | by hand | **none yet** |
-
-The last two rows are written as paths rather than as links because nothing has been
-generated into them yet. They become links in the same commit as the first chapter.
 
 
 ## Scope and Exclusions

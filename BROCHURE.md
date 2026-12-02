@@ -30,11 +30,17 @@ screening attestation**:
 ## Where This Applies
 
 The need is not tied to one country or one rulebook. The same shape appears wherever
-screening must happen locally and still be trusted afterwards: air-gapped and field
-laboratories, proprietary research where the sequence itself is the valuable thing,
-university core facilities screening on behalf of many research groups, multi-site
-consortia with no shared trusted server, and any arrangement where raw sequence data
-cannot cross an institutional or national boundary.
+screening must happen locally and still be trusted afterwards: proprietary research
+where the sequence itself is the valuable thing, university core facilities screening
+on behalf of many research groups, multi-site consortia with no shared trusted server,
+and any arrangement where raw sequence data cannot cross an institutional or national
+boundary.
+
+**A note on air-gapped and field laboratory settings.** NSTM-6 Tier 2 is a bounded
+offline grace window for a machine that cannot temporarily reach its screening service,
+gated on screening software remaining current. It is not a regime for permanently
+disconnected equipment. Equipment that cannot receive screening software updates does
+not qualify for Tier 2 under the Policy's own definition of when the window applies.
 
 ## Why Now
 

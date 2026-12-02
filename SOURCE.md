@@ -53,13 +53,42 @@ is cited as such.
 **`ZPiE`** provides Groth16 verification on ARM11 (Raspberry Pi Zero). It is cited
 as prior art for ZK verification on constrained ARM hardware.
 
-This volume's novelty claims are scoped accordingly: the first formal specification
-of embedded screening attestation as a ZK model checking problem, the first ZK
-screening verifier on Cortex-M7, the first energy measurement of a ZK screening
-verifier on embedded hardware, and the first open-source locally executable
-screening attestation scheme. Claims 2 and 3 require a literature search to confirm
-before appearing in a submission; that search has been done as of Wednesday 2
-December 2026 and no contradicting work was found.
+This volume's novelty position, after a literature search completed on Wednesday
+2 December 2026, is stated as follows. Each claim is given its strongest honest form
+and its limitation.
+
+**Claim A: First formal ZK screening attestation specification framed as a model
+checking problem.** Prior art partially undermines this. `zkSecureDNA` (Neil Perry,
+Stanford, MIT/Apache-2.0) applies SP1 zkVM with a Groth16 wrapper to nucleic acid
+screening, and disclaims firstness itself. Its approach is a zkVM execution proof
+rather than a hand-designed R1CS circuit; the model-checking framing (committing
+inputs before the circuit, proving the predicate under those commitments) is new
+here, but the category claim "first ZK screening attestation" cannot be made.
+
+**Claim B: First ZK screening verifier on Cortex-M7.** No contradicting work was
+found. This claim is true in a narrow sense: no published work runs a ZK screening
+verifier specifically on Cortex-M7. It is also near-tautological in that sense:
+Cortex-M7 is specific enough that absence of prior work does not establish
+significance. The claim should not appear in a submission without being qualified to
+say what property of Cortex-M7 is generalisable (the memory model, the energy
+budget, the availability of hardware floating-point and cache) rather than the
+platform name alone.
+
+**Claim C: First energy measurement of a ZK verifier for a screening application on
+embedded hardware.** This is the strongest claim and the only one that requires a
+measurement to be valid. SecureDNA's paper claims firmware embeddability but
+publishes no embedded energy figure. `zkSecureDNA` publishes no embedded target.
+`zkmcu` measures ZK verification on microcontrollers but not on a screening
+application. Once a measurement exists, this claim stands with the qualifier
+"screening application" and must name the instrument and date.
+
+**Claim D: First open-source locally executable screening attestation scheme.**
+Prior art refutes this. SecureDNA's own paper claims firmware embeddability; its
+benchtop workflow uses local hardware even if network-dependent at authorization
+time. `commec` is open-source and locally executable, though without ZK attestation.
+The correct characterisation is that this volume is the first open-source ZK
+attestation layer for a locally executable screening predicate, with the ZK qualifier
+being the distinguishing component.
 
 ## Policy source
 
