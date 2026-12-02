@@ -10,8 +10,8 @@ Nucleic acid synthesis screening determines whether a requested DNA or RNA seque
 
 Two open-source reference architectures define the existing boundary:
 
-1. **Federated cloud screening (SecureDNA).** SecureDNA distributes a keyed hazard database across federated servers and splits customer queries using Shamir secret sharing. No single server observes the full query or the full database, and the service returns a cryptographically authenticated authorization decision. However, the architecture is cloud-dependent. Even its air-gapped benchtop workflow relies on an out-of-band physical hardware token to carry authorization from the external service into the facility.
-2. **Local open-source screening (IBBIS Common Mechanism / `commec`).** The International Biosecurity and Biosafety Initiative for Science (IBBIS) provides an open-source screening pipeline and reference database that execute entirely on local infrastructure. No sequence data leaves the laboratory. However, the output is an unverified local log. An external auditor or regulator cannot verify that screening ran against an accredited database version without trusting the laboratory's assertion or inspecting the raw sequence.
+1. **Federated cloud screening (SecureDNA).** SecureDNA distributes a keyed hazard database across federated servers and splits customer queries using Shamir secret sharing \[[2](#references), [3](#references)\]. No single server observes the full query or the full database, and the service returns a cryptographically authenticated authorization decision. However, the architecture is cloud-dependent. Even its air-gapped benchtop workflow relies on an out-of-band physical hardware token to carry authorization from the external service into the facility.
+2. **Local open-source screening (IBBIS Common Mechanism / `commec`).** The International Biosecurity and Biosafety Initiative for Science (IBBIS) provides an open-source screening pipeline and reference database that execute entirely on local infrastructure \[[4](#references), [5](#references)\]. No sequence data leaves the laboratory. However, the output is an unverified local log. An external auditor or regulator cannot verify that screening ran against an accredited database version without trusting the laboratory's assertion or inspecting the raw sequence.
 
 Neither architecture addresses the operational setting in which a laboratory must execute screening *locally*-because network connectivity is temporarily absent, the facility is prohibited from transmitting proprietary sequences off-site, or no common trusted server exists across collaborating institutions-while still producing a *cryptographically verifiable attestation* for an independent auditor. Air-gapped and permanently disconnected environments are out of scope for Tier 2 bounded offline operation under NSTM-6 and are therefore not the primary motivating case; the motivating case is a normally connected device operating during a bounded interval without connectivity.
 
@@ -27,7 +27,7 @@ Neither architecture addresses the operational setting in which a laboratory mus
 
 The operational gap described above is not inferred from the architectures alone. It is named, as a category requiring a technical standard, in current United States policy.
 
-On 5 November 2026 the White House issued National Security Technology Memorandum 6 (NSTM-6), transmitting the *National Policy for Nucleic Acid Synthesis Screening* pursuant to Executive Order 14292, “Improving the Safety and Security of Biological Research.” The Policy conditions Federal research funding on procurement of synthetic nucleic acids and Benchtop Equipment exclusively from Adherent Suppliers, and applies to orders of 50 or more nucleotides. On full implementation it supersedes the 2024 Framework for Nucleic Acid Synthesis Screening.
+On 5 November 2026 the White House issued National Security Technology Memorandum 6 (NSTM-6) \[[1](#references)\], transmitting the *National Policy for Nucleic Acid Synthesis Screening* pursuant to Executive Order 14292, “Improving the Safety and Security of Biological Research.” The Policy conditions Federal research funding on procurement of synthetic nucleic acids and Benchtop Equipment exclusively from Adherent Suppliers, and applies to orders of 50 or more nucleotides. On full implementation it supersedes the 2024 Framework for Nucleic Acid Synthesis Screening.
 
 For benchtop devices the Policy relocates the control point from the order to the equipment. In its own words, Benchtop Equipment “operates outside the physical and procedural controls of a centralized synthesis facility,” and screening “is therefore enforced by the equipment itself, which initiates synthesis only on receipt of a valid, unexpired authorization from a verified Screener … or during bounded offline operation verified in accordance with published NIST standards.” The Policy then sets out two tiers of equipment behaviour:
 
@@ -63,7 +63,7 @@ What the 2026 National Policy supplies is the sharpest currently available state
 | **Policy requirement** | **General requirement** | **Realisation here** |
 | Tier 2 bounded offline operation: records retained and reconciled on restoration of connectivity; separately, manufacturers synchronise records and screening software at least quarterly | Screening must execute locally when connectivity is unavailable, prohibited or untrusted, and the result must survive to be checked later | Pre-proof commitment logging of $`(t, \texttt{version\_id}, C_{\mathrm{seq}})`$, paired with attestations verifiable offline, in any order, by any holder of the verification key (Chapter 02) |
 | A verified Screener not to retain sequence, order or Customer data beyond what the assessment requires | Proprietary sequences and sensitive hazard databases must not cross the verification boundary | Pedersen commitments $`(C_{\mathrm{seq}}, C_{\mathrm{db}})`$ hide both inputs from a party that needs only the outcome. **This row is the narrowest of the four:** the Policy's minimisation direction binds the *Screener*, which still receives the sequence, and it runs alongside a Supplier duty to retain screening records “including Flagged Orders and associated biological data” for not less than eight years. See §subsec:threat-model on why hiding must therefore stop at the CLEAR branch |
-| Sequence of Concern defined at 50 nucleotides or more; screening scoped to orders of 50 or more | A sequence-window encoding compatible with finite-field arithmetic | 2-bit packing admits $`k \le 125`$ in one scalar field element (the BabyJubjub scalar order $`\ell \approx 2^{251}`$ is the binding limit); a 50-mer is $`100`$ bits with $`150`$ bits to spare (Chapter 02) |
+| Sequence of Concern defined at 50 nucleotides or more; screening scoped to orders of 50 or more | A sequence-window encoding compatible with finite-field arithmetic | 2-bit packing admits $`k \le 125`$ in one scalar field element (the Jubjub scalar order $`\ell \approx 2^{252}`$ is the binding limit); a 50-mer is $`100`$ bits with $`150`$ bits to spare (Chapter 02) |
 | NIST to issue Benchtop Equipment standards, including the technical means for offline synthesis, by day 90 | Open, reproducible benchmarks for verification on resource-constrained audit hardware | MIT-licensed reference circuit and Cortex-M7 energy-per-proof figures metered with a PPK2 (Chapters 04 and 05) |
 
 ## Why Now
@@ -102,7 +102,7 @@ An independent auditor or regulator verifies an attestation by checking three co
 
 ## Formulation as Zero-Knowledge Model Checking
 
-This volume builds directly on the zero-knowledge model checking (ZKMC) framework developed in `embedded-zkmc`, following Berrang, Giacobbe, Swales, and Yang (arXiv:2605.00487v2). In ZKMC, a prover demonstrates that a hidden transition system satisfies a temporal or logical specification without revealing the system's internal state.
+This volume builds directly on the zero-knowledge model checking (ZKMC) framework developed in `embedded-zkmc` \[[6](#references)\], following Berrang, Giacobbe, Swales, and Yang (arXiv:2605.00487v2) \[[7](#references)\]. In ZKMC, a prover demonstrates that a hidden transition system satisfies a temporal or logical specification without revealing the system's internal state.
 
 In embedded screening attestation, the correspondence is direct:
 
@@ -168,6 +168,18 @@ Biosecurity compliance infrastructure must be trusted simultaneously by laborato
 - **Unconditional hiding assumed to be the goal**. The Policy requires a verified Screener to report each Flagged Order with the reason for the determination, and requires Suppliers to retain order records including associated biological data for not less than eight years. A commitment nobody can open satisfies neither duty, which is why hiding has to stop at the CLEAR branch and the FLAGGED branch needs selective opening to a designated authority.
 - **The word simplification standing in for the word weaker**. The circuit of Chapter 03 decides exact equality of a packed window against a committed set, while operational screening is homology-based across mismatches, gaps, six reading frames and reverse complements. A point mutation or a synonymous codon substitution changes the packed field element almost entirely and passes an exact-match test at no cost, so a CLEAR outcome here is materially weaker than what `commec` or SecureDNA decide, and scaling the committed set does not close that gap.
 - **Policy claims taken from a secondary summary**. A draft of this chapter asserted parallel European proposals and a contemporaneous IBBIS benchtop landscape report, and both were removed because neither had been read against its source. Every quotation here is from NSTM-6 and its attached Policy as read on Wednesday 2 December 2026.
+
+<a id="references"></a>
+
+## References
+
+1. The White House. National Security Technology Memorandum 6 (NSTM-6): Implementing the National Policy for Nucleic Acid Synthesis Screening in Accordance with Executive Order 14292. Technical report, The White House, 5 November 2026.
+2. SecureDNA Consortium. SecureDNA: privacy-preserving DNA synthesis screening. <https://securedna.org>, accessed Wednesday 2 December 2026.
+3. C. Baum, J. Berlips, W. Chen, *et al.* A system capable of verifiably and privately screening global DNA synthesis. National Science Review **13**(14):nwag103, 2026. <https://doi.org/10.1093/nsr/nwag103>.
+4. IBBIS. *commec*: Common Mechanism open-source screening pipeline. International Biosecurity and Biosafety Initiative for Science, <https://github.com/ibbis-bio/common-mechanism>, accessed Wednesday 2 December 2026.
+5. N. E. Wheeler, S. R. Carter, T. Alexanian, C. Isaac, J. Yassif, and P. Millet. Developing a common global baseline for nucleic acid synthesis screening. Applied Biosafety **29**(2):71-78, 2024. <https://doi.org/10.1089/apb.2023.0034>.
+6. J. A. Pagaran. Embedded zero-knowledge model checking. <https://github.com/ambrosiobing/embedded-zkmc>, Wednesday 2 December 2026.
+7. P. Berrang, M. Giacobbe, D. Swales, and T. Yang. Zero-knowledge model checking. arXiv:2605.00487v2, 2026.
 
 ---
 

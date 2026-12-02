@@ -26,7 +26,7 @@ that owns it. Alphabetical, because by project is what the chapters already give
 | Serial framing left inside the metered window | [Chapter 4](chapters/04-verifier-on-the-nucleo.md) |
 | Setup randomness assumed to be gone because the ceremony was public | [Chapter 3](chapters/03-the-screening-circuit.md) |
 | Sortedness assumed to be checked by the circuit | [Chapter 3](chapters/03-the-screening-circuit.md) |
-| The 254-bit base field mistaken for the bound on the packing | [Chapter 2](chapters/02-the-commitment-layer.md) |
+| The 255-bit base field mistaken for the bound on the packing | [Chapter 2](chapters/02-the-commitment-layer.md) |
 | The boundary cases of the straddling pair left unhandled | [Chapter 3](chapters/03-the-screening-circuit.md) |
 | The calendar dates in the schedule table cited as the Policy's own text | [Chapter 1](chapters/01-the-screening-problem.md) |
 | The IDD header assumed to isolate the microcontroller supply domain | [Chapter 4](chapters/04-verifier-on-the-nucleo.md) |

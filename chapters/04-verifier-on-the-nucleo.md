@@ -27,7 +27,7 @@ Proof generation and proof verification are strictly separated across the bench 
 
 For isolated energy benchmarking, the test attestation vector is compiled into flash alongside $`\mathrm{vk}`$ so that UART or USB framing overhead does not contaminate the current trace. A subsequent integration configuration accepts $`(C_{\mathrm{seq}}, C_{\mathrm{db}}, \mathrm{out}, \pi)`$ over a serial interface from the host.
 
-**A pairing implementation is the open risk in this chapter.** The predecessor volume records that the NUCLEO-H7A3ZI-Q has no pairing build, and porting a `no_std` pairing implementation to it is real work. That work is the substance of this chapter rather than a detail of it, and if any part of the minimum viable release slips, this is the part that slips. Nothing here should be read as reporting that a pairing verifier already runs on this board.
+**A pairing implementation is the open risk in this chapter.** The predecessor volume \[[1](#references)\] records that the NUCLEO-H7A3ZI-Q has no pairing build, and porting a `no_std` pairing implementation to it is real work. That work is the substance of this chapter rather than a detail of it, and if any part of the minimum viable release slips, this is the part that slips. Nothing here should be read as reporting that a pairing verifier already runs on this board.
 
 ## Bench Wiring and Measurement Protocol
 
@@ -71,6 +71,12 @@ Condition 2 is the one that can fail for reasons outside the author's control, 
 - **This chapter read as reporting a working verifier**. No pairing implementation has been compiled for this target and no verification has run on the board; the part has been confirmed in silicon and the UM2408 wiring procedure has been read, and that is the whole of it. Porting a `no_std` pairing implementation is the substance of this chapter, and it is the part of the minimum viable release that slips first if any part slips.
 - **A footprint that does not fit treated as a non-result**. Release condition two depends on a pairing implementation fitting the part's flash and SRAM, which is outside the author's control. A chapter reporting the footprint that did not fit, and the reason, is a result; a chapter reporting a measurement pending indefinitely is not.
 - **The verification key treated as configuration**. It is serialised into the firmware image at compile time, so replacing the key of a compromised or superseded circuit is a reflash of every auditor device rather than an update pushed to one.
+
+<a id="references"></a>
+
+## References
+
+1. J. A. Pagaran. Embedded zero-knowledge model checking. <https://github.com/ambrosiobing/embedded-zkmc>, Wednesday 2 December 2026.
 
 ---
 

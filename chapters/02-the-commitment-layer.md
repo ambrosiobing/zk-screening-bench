@@ -17,7 +17,7 @@ Neither $`\mathrm{seq}`$ nor $`\mathrm{db}`$ is ever revealed by these commitmen
 
 ## Pedersen Commitment Scheme
 
-Consistent with the commitment infrastructure in `embedded-zkmc` (Chapter z02), we use Pedersen commitments over a prime-order group $`\mathbb{G}`$ of order $`q`$ in which the discrete logarithm problem is hard, with independent public generators $`G, H \in \mathbb{G}`$ whose discrete logarithm relation $`\log_G H`$ is unknown.
+Consistent with the commitment infrastructure in `embedded-zkmc` (Chapter z02) \[[1](#references)\], we use Pedersen commitments over a prime-order group $`\mathbb{G}`$ of order $`q`$ in which the discrete logarithm problem is hard, with independent public generators $`G, H \in \mathbb{G}`$ whose discrete logarithm relation $`\log_G H`$ is unknown.
 
 For a scalar message $`m \in \mathbb{F}_q`$ and uniformly sampled blinding factor $`r \xleftarrow{\$} \mathbb{F}_q`$, the commitment is:
 
@@ -41,7 +41,7 @@ For a vector of $`n`$ field elements $`\mathbf{m} = (m_1, \dots, m_n) \in \mathb
 
 **Query $`k`$-mer encoding ($`C_{\mathrm{seq}}`$).** In the minimum viable circuit (Chapter 03), a query is a single $`k`$-mer encoded as a field element $`x`$ via standard 2-bit base packing ($`\mathrm{A} \mapsto 00`$, $`\mathrm{C} \mapsto 01`$, $`\mathrm{G} \mapsto 10`$, $`\mathrm{T} \mapsto 11`$).
 
-**The bound is the scalar order, not the base field, and an earlier draft had this wrong.** That draft claimed any $`k \le 126`$ fits, on the basis that $`252`$ bits sit inside a $`254`$-bit field. The $`254`$-bit figure is the *base* field of the embedded curve. A value that enters a Pedersen commitment as a scalar multiplier is reduced modulo the curve's *subgroup* order $`\ell`$, and for BabyJubjub $`\ell \approx 2^{251}`$. A $`252`$-bit packing can therefore exceed $`\ell`$, and two distinct $`k`$-mers whose packings differ by $`\ell`$ reduce to the same scalar and commit identically, which breaks binding at exactly the point the scheme relies on it.
+**The bound is the scalar order, not the base field, and an earlier draft had this wrong.** That draft claimed any $`k \le 126`$ fits, on the basis that $`252`$ bits sit inside a $`255`$-bit field. The $`255`$-bit figure is the *base* field of the embedded curve. A value that enters a Pedersen commitment as a scalar multiplier is reduced modulo the curve's *subgroup* order $`\ell`$, and for Jubjub $`\ell \approx 2^{252}`$. A $`252`$-bit packing can therefore exceed $`\ell`$, and two distinct $`k`$-mers whose packings differ by $`\ell`$ reduce to the same scalar and commit identically, which breaks binding at exactly the point the scheme relies on it.
 
 The correct statement is $`k \le 125`$, giving at most $`250`$ bits, which is below $`\ell`$ for every input. Any $`k`$ beyond that needs either a second limb or a collision-resistant hash to the scalar field, and the circuit cost of both is real and is not in the figures of Chapter 03.
 
@@ -94,12 +94,18 @@ An attestation log suits both because each entry is self-contained: the triple $
 
 ## Pitfalls
 
-- **The 254-bit base field mistaken for the bound on the packing**. A value entering a Pedersen commitment as a scalar multiplier is reduced modulo the curve's subgroup order $`\ell`$, and for BabyJubjub $`\ell \approx 2^{251}`$ rather than $`2^{254}`$. An earlier draft therefore claimed $`k \le 126`$, under which two distinct $`k`$-mers whose packings differ by $`\ell`$ commit identically and binding fails at exactly the point the scheme relies on it. The corrected bound is $`k \le 125`$, and the question that catches the error is which field a number is reduced in, not which field the curve is defined over.
+- **The 255-bit base field mistaken for the bound on the packing**. A value entering a Pedersen commitment as a scalar multiplier is reduced modulo the curve's subgroup order $`\ell`$, and for Jubjub $`\ell \approx 2^{252}`$ rather than $`2^{255}`$. An earlier draft therefore claimed $`k \le 126`$, under which two distinct $`k`$-mers whose packings differ by $`\ell`$ commit identically and binding fails at exactly the point the scheme relies on it. The corrected bound is $`k \le 125`$, and the question that catches the error is which field a number is reduced in, not which field the curve is defined over.
 - **Zero used as the padding value in the hazard vector**. Under 2-bit base packing the all-adenine window encodes to the field element $`0`$, so a vector padded with zeros carries an entry equal to a legitimate query and an all-adenine window is reported $`\mathrm{FLAGGED}`$ against a set that does not contain it. Padding needs a sentinel outside the image of the encoding, or the window length carried alongside the packed bases so that a padded slot is distinguishable by construction, and the MVP circuit assumes a fully populated vector and has to say so rather than depend on it silently.
 - **A blinding factor reused across two identical queries**. The commitments are then identical, which tells an auditor that two queries were the same without telling them what either was, and the hiding property was meant to cover exactly that. Fresh $`r_{\mathrm{seq}}`$ from a hardware or operating-system CSPRNG for every synthesis order is the requirement, and repeated $`C_{\mathrm{seq}}`$ values in the audit log are what expose a generator that is not delivering it.
 - **Generators produced by an opaque procedure**. Binding rests on no party knowing a discrete logarithm relation among $`G`$, $`H`$ and $`G_1, \dots, G_n`$, and a party who chose those points by any route other than a transparent hash-to-curve from a fixed domain-separation tag may know one. The check is a published derivation procedure that a third party can rerun to the same points; a published list of points is not the same thing.
 - **The two record cadences in the Policy conflated into one duty**. Reconciliation of Tier 2 records is triggered by restoration of connectivity, while the at-least-quarterly synchronisation of records and screening software is a separate obligation on Manufacturers and no part of the definition of Tier 2. A design that satisfies the calendar cadence has not thereby satisfied the reconnection trigger.
 - **Commitment cost read into the verifier energy figures**. Commitment generation runs on the host or the Raspberry Pi 4B, whose supply rail the PPK2 cannot meter, so prover-side commitment latency and energy are `not measured` and are excluded from every Cortex-M7 figure in Chapter 05 rather than folded into it.
+
+<a id="references"></a>
+
+## References
+
+1. J. A. Pagaran. Embedded zero-knowledge model checking. <https://github.com/ambrosiobing/embedded-zkmc>, Wednesday 2 December 2026.
 
 ---
 
