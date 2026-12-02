@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+title: "Zero knowledge on the screening bench: embedded attestation for nucleic acid synthesis screening"
+message: "If you refer to this work, please cite it as below."
+type: software
+authors:
+  - family-names: Pagaran
+    given-names: Joseph Ambrose
+    orcid: "https://orcid.org/0000-0001-7595-9070"
+abstract: >-
+  An open-source research volume demonstrating embedded screening attestation
+  for nucleic acid synthesis: local execution of a screening predicate against
+  a committed hazard database, with a zero-knowledge proof that the check ran
+  faithfully and that the result is verifiable by an independent auditor without
+  learning the query sequence or the database contents. The proof verifier is
+  deployed and measured on an STM32H7A3ZI (NUCLEO-H7A3ZI-Q, 280 MHz Cortex-M7),
+  metered with a Nordic Power Profiler Kit II.
+
+  The volume builds on the zero-knowledge model checking framework developed in
+  embedded-zkmc. Nothing in it has been run on a board. Every timing and energy
+  cell reads not measured and names the instrument that would fill it. It
+  contains no hazard databases and no sequence data; a valid proof establishes
+  only that the encoded predicate was evaluated faithfully on committed inputs,
+  not that any physical synthesis was screened or certified safe.
+keywords:
+  - zero-knowledge proofs
+  - biosecurity
+  - nucleic acid synthesis screening
+  - DNA screening attestation
+  - embedded systems
+  - Cortex-M7
+  - Pedersen commitments
+  - Groth16
+  - privacy-preserving compliance
+license: MIT
+repository-code: "https://github.com/ambrosiobing/zk-screening-bench"
