@@ -128,6 +128,16 @@ inside the proof. Chapter 01 develops this, including why hiding must stop at th
 branch so that Flagged Orders remain reportable; the **Scope and Exclusions** section below
 states the same boundaries as standing limits rather than replacing them.
 
+The full threat model, extended to cover the development and verification
+process, is in
+[security-assurance/THREAT_MODEL.md](security-assurance/THREAT_MODEL.md).
+The cryptographic assumptions on which the construction rests are catalogued
+in
+[security-assurance/CRYPTOGRAPHIC_ASSUMPTIONS.md](security-assurance/CRYPTOGRAPHIC_ASSUMPTIONS.md),
+and the verification discipline that governs every layer from source
+integrity through hardware validation is in
+[security-assurance/VERIFICATION_POLICY.md](security-assurance/VERIFICATION_POLICY.md).
+
 ## Why Now
 
 The gap this volume addresses is named, as a category requiring a technical standard,
