@@ -23,7 +23,8 @@ Until the measurement exists, every table cell that would carry a number reads `
 12. J. Groth. On the size of pairing-based non-interactive arguments. In *Advances in Cryptology-EUROCRYPT 2016*, LNCS 9666, pp. 305-326. Springer, 2016. <https://doi.org/10.1007/978-3-662-49896-5_11>.
 13. S. Bowe. BLS12-381: New zk-SNARK elliptic curve construction. Electric Coin Company, 11 March 2017. <https://electriccoin.co/blog/new-snark-curve/>.
 14. T. Kim and R. Barbulescu. Extended tower number field sieve: a new complexity for the medium prime case. In *Advances in Cryptology-CRYPTO 2016, Part I*, LNCS 9814, pp. 543-571. Springer, 2016. <https://doi.org/10.1007/978-3-662-53018-4_20>.
-15. R. Barbulescu and S. Duquesne. Updating key size estimations for pairings. Journal of Cryptology **32**(4):1298-1336, 2019. <https://doi.org/10.1007/s00145-018-9280-5>.
+15. G. Botrel. Twisted Towers: fully costed special tower NFS attacks on BLS12-381 and BN254. IACR ePrint 2026/2831, 8 November 2026, revised 2 December 2026. <https://eprint.iacr.org/2026/2831>.
+16. R. Barbulescu and S. Duquesne. Updating key size estimations for pairings. Journal of Cryptology **32**(4):1298-1336, 2019. <https://doi.org/10.1007/s00145-018-9280-5>.
 
 ---
 
